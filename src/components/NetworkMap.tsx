@@ -1,7 +1,7 @@
 "use client";
 
-import { Fragment } from "react";
-import { Circle, CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip } from "react-leaflet";
+import { Fragment, useEffect } from "react";
+import { Circle, CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { demoUtilization, type Station } from "@/data/thailandNetwork";
@@ -12,6 +12,7 @@ type Props = {
   corridors: {name:string;points:[number,number][]}[];
   expansionSites: {id:string;name:string;district:string;lat:number;lng:number;utilization:number;gap:string;payback:string;investment:string;reason:string}[];
   relocationSites: {id:string;name:string;from:[number,number];to:[number,number];target:string;fromUtil:number;toUtil:number;savings:string}[];
+  siteExploreRequest: number;
 };
 
 const pinIcon = (color:string, text:string, active=false) => L.divIcon({
@@ -20,8 +21,21 @@ const pinIcon = (color:string, text:string, active=false) => L.divIcon({
 });
 const triangleIcon = L.divIcon({className:"flow-arrow-shell",iconSize:[18,18],iconAnchor:[9,9],html:"<div class='flow-arrow'>›</div>"});
 
-export default function NetworkMap({stations,selected,onSelect,layers,operatorColor,tick,corridors,expansionSites,relocationSites}:Props) {
+function ExploreSitesController({ request, sites }: { request: number; sites: Props["expansionSites"] }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (request === 0 || sites.length === 0) return;
+    const bounds = L.latLngBounds(sites.map(site => [site.lat, site.lng] as [number, number]));
+    map.flyToBounds(bounds, { padding: [56, 56], maxZoom: 12, duration: 0.8 });
+  }, [map, request, sites]);
+
+  return null;
+}
+
+export default function NetworkMap({stations,selected,onSelect,layers,operatorColor,tick,corridors,expansionSites,relocationSites,siteExploreRequest}:Props) {
   return <MapContainer center={[13.72,100.62]} zoom={11} scrollWheelZoom={true} zoomControl={false} className="leaflet-map">
+    <ExploreSitesController request={siteExploreRequest} sites={expansionSites}/>
     <TileLayer className="darkened-street-tiles" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
     {layers.heat && stations.map(station => {
       const liveUtil = demoUtilization(station, tick);
