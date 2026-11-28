@@ -4,6 +4,9 @@ export type Station = {
   rate: number; power: string; connector: string; kind?: "swap";
 };
 
+export const demoUtilization = (station: Pick<Station, "utilization" | "lat">, tick: number) =>
+  Math.max(0, Math.min(100, station.utilization + Math.round(4 * Math.sin(tick * .55 + station.lat * 100))));
+
 export const operators = [
   { name: "PEA VOLTA", short: "PV", color: "#3463f5", tint: "#eef2ff", stations: "384 stations" },
   { name: "EV Station PluZ", short: "PZ", color: "#13a873", tint: "#e8f8f1", stations: "216 stations" },
